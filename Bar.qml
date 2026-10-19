@@ -1111,11 +1111,18 @@ Item {
       return edge === innerEdge() ? 0 : root.floatGap
     }
 
+    // Hidden: park the bar fully past its screen edge. The edge it is anchored to
+    // normally carries the floating gap, so shifting by barSize alone (as the stock bar
+    // does, where the gap is 0) would leave `floatGap` pixels of the bar on screen.
+    // Shift by barSize + floatGap so nothing of it, including its border, stays visible.
+    function parkedMargin(edge) {
+      return -(root.barSize + root.floatGap)
+    }
     margins {
-      top: marginFor("top") + (root.barHidden && root.position === "top" ? -root.barSize : 0)
-      bottom: marginFor("bottom") + (root.barHidden && root.position === "bottom" ? -root.barSize : 0)
-      left: marginFor("left") + (root.barHidden && root.position === "left" ? -root.barSize : 0)
-      right: marginFor("right") + (root.barHidden && root.position === "right" ? -root.barSize : 0)
+      top: root.barHidden && root.position === "top" ? parkedMargin("top") : marginFor("top")
+      bottom: root.barHidden && root.position === "bottom" ? parkedMargin("bottom") : marginFor("bottom")
+      left: root.barHidden && root.position === "left" ? parkedMargin("left") : marginFor("left")
+      right: root.barHidden && root.position === "right" ? parkedMargin("right") : marginFor("right")
     }
 
     anchors {
